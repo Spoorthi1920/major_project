@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 .venv/
+node_modules/
+frontend-react/dist/
+flask_backend/data/*.db

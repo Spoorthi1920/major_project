@@ -60,30 +60,34 @@ def fetch_danger_zones():
 if "zones_cache" not in st.session_state:
     st.session_state.zones_cache = fetch_danger_zones()
 
-st.title("🌍 GaiaGuard")
-st.caption("Environmental monitoring & danger zones")
+st.title("🌍 GaiaGuard - Telangana Forest Monitoring")
+st.caption("Forest monitoring & change detection for Telangana only")
 
 col_left, col_right = st.columns([0.34, 0.66], gap="large")
 
 with col_left:
     with st.container(border=True):
-        st.markdown("### Controls")
+        st.markdown("### Telangana Forest Regions")
         lat_col, lon_col = st.columns(2, gap="small")
         with lat_col:
             user_latitude = st.number_input(
                 "Latitude",
-                value=28.6140,
+                value=17.3850,
                 format="%.6f",
                 key="map_lat",
                 label_visibility="visible",
+                min_value=12.5,
+                max_value=19.9,
             )
         with lon_col:
             user_longitude = st.number_input(
                 "Longitude",
-                value=77.2092,
+                value=78.4867,
                 format="%.6f",
                 key="map_lon",
                 label_visibility="visible",
+                min_value=73.7,
+                max_value=84.7,
             )
 
         user_id = st.text_input("User ID (alerts)", value="default")
@@ -143,12 +147,24 @@ with col_right:
     st.subheader("Map")
     ulat = float(user_latitude)
     ulon = float(user_longitude)
+    # Telangana boundaries
+    telangana_min_lat, telangana_max_lat = 12.5, 19.9
+    telangana_min_lon, telangana_max_lon = 73.7, 84.7
+    
     m = folium.Map(
-        location=[ulat, ulon],
-        zoom_start=12,
+        location=[17.3850, 78.4867],  # Telangana center
+        zoom_start=8,
         tiles="OpenStreetMap",
         control_scale=True,
+        min_zoom=7,
+        max_zoom=15,
     )
+    
+    # Add Telangana boundary box
+    m.fit_bounds([
+        [telangana_min_lat, telangana_min_lon],
+        [telangana_max_lat, telangana_max_lon]
+    ])
 
     folium.Marker(
         location=[ulat, ulon],

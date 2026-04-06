@@ -1,3 +1,4 @@
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -31,7 +32,10 @@ class Settings(BaseSettings):
     gee_after_end: str = "2023-06-01"
     gee_s2_collection: str = "COPERNICUS/S2_SR_HARMONIZED"
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(
+        env_file=str(Path(__file__).parent.parent.parent / ".env"),
+        env_file_encoding="utf-8"
+    )
 
 
 settings = Settings()
