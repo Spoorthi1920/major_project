@@ -1,18 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MapContainer, TileLayer, GeoJSON } from "react-leaflet";
-import {
-  Chart as ChartJS,
-  CategoryScale,
-  LinearScale,
-  BarElement,
-  Title,
-  Tooltip,
-  Legend,
-} from "chart.js";
-import { Bar } from "react-chartjs-2";
 import "./App.css";
-
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const apiBase = import.meta.env.VITE_API_URL || "http://127.0.0.1:5000";
 const adminToken = import.meta.env.VITE_ADMIN_TOKEN || "dev-admin-token";
@@ -107,47 +95,6 @@ export default function App() {
     }
     return [17.385, 78.4867];
   }, [forestPayload]);
-
-  const chartData = useMemo(() => {
-    const n1 = analysis?.ndvi_mean_period1_forest ?? 0;
-    const n2 = analysis?.ndvi_mean_period2_forest ?? 0;
-    return {
-      labels: ["Forest NDVI (your window)", "Forest NDVI (auto follow-up window)"],
-      datasets: [
-        {
-          label: "Mean NDVI (masked)",
-          data: [n1, n2],
-          backgroundColor: ["rgba(0, 201, 201, 0.55)", "rgba(0, 139, 139, 0.55)"],
-          borderRadius: 6,
-        },
-      ],
-    };
-  }, [analysis]);
-
-  const chartOpts = useMemo(
-    () => ({
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { labels: { color: "#e8f4f4" } },
-        title: {
-          display: true,
-          text: "NDVI comparison (forest pixels)",
-          color: "#e8f4f4",
-        },
-      },
-      scales: {
-        x: { ticks: { color: "#b2dfdb" }, grid: { color: "rgba(255,255,255,0.06)" } },
-        y: {
-          min: 0,
-          max: 1,
-          ticks: { color: "#b2dfdb" },
-          grid: { color: "rgba(255,255,255,0.06)" },
-        },
-      },
-    }),
-    []
-  );
 
   async function runAnalyze() {
     setLoadingAnalyze(true);
@@ -345,11 +292,42 @@ export default function App() {
               )}
             </MapContainer>
           </div>
-          <div className="panel chart-wrap">
+          <div className="panel image-wrap">
             {analysis ? (
-              <Bar data={chartData} options={chartOpts} />
+              <div className="compare-grid">
+                <div className="compare-card">
+                  <div className="compare-title">
+                    Before ({analysis.period1?.start} to {analysis.period1?.end})
+                  </div>
+                  {analysis.period_images?.before_url ? (
+                    <img
+                      className="compare-image"
+                      src={analysis.period_images.before_url}
+                      alt={`Before period ${analysis.period1?.start} to ${analysis.period1?.end}`}
+                    />
+                  ) : (
+                    <div className="image-fallback">Before-period image unavailable</div>
+                  )}
+                </div>
+                <div className="compare-card">
+                  <div className="compare-title">
+                    After ({analysis.period2?.start} to {analysis.period2?.end})
+                  </div>
+                  {analysis.period_images?.after_url ? (
+                    <img
+                      className="compare-image"
+                      src={analysis.period_images.after_url}
+                      alt={`After period ${analysis.period2?.start} to ${analysis.period2?.end}`}
+                    />
+                  ) : (
+                    <div className="image-fallback">After-period image unavailable</div>
+                  )}
+                </div>
+              </div>
             ) : (
-              <div style={{ opacity: 0.7, padding: "1rem" }}>Chart appears after analysis.</div>
+              <div style={{ opacity: 0.7, padding: "1rem" }}>
+                Before/after images appear after analysis.
+              </div>
             )}
           </div>
         </div>

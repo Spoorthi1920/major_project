@@ -3,7 +3,7 @@
 ## Setup
 
 ```powershell
-cd frontend-react
+cd frontend/react
 npm install
 ```
 

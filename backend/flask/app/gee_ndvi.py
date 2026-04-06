@@ -32,6 +32,33 @@ logger = logging.getLogger(__name__)
 _ee_ready = False
 
 
+def _ndvi_thumb_url(image: ee.Image, aoi: ee.Geometry) -> str | None:
+    """Build a preview URL for NDVI image over the region."""
+    try:
+        return image.getThumbURL(
+            {
+                "region": aoi,
+                "dimensions": 768,
+                "format": "png",
+                "min": 0,
+                "max": 1,
+                "palette": [
+                    "8b0000",
+                    "d73027",
+                    "fdae61",
+                    "fee08b",
+                    "d9ef8b",
+                    "66bd63",
+                    "1a9850",
+                    "006400",
+                ],
+            }
+        )
+    except Exception:
+        logger.exception("Failed to generate NDVI thumbnail URL")
+        return None
+
+
 def _ensure_ee() -> None:
     global _ee_ready
     if _ee_ready:
@@ -103,6 +130,8 @@ def run_gee_analysis(
 
         ndvi1 = im1.normalizedDifference(["B8", "B4"]).rename("ndvi")
         ndvi2 = im2.normalizedDifference(["B8", "B4"]).rename("ndvi")
+        before_img = _ndvi_thumb_url(ndvi1, aoi)
+        after_img = _ndvi_thumb_url(ndvi2, aoi)
 
         forest = ndvi1.gt(forest_min).rename("forest")
         delta = ndvi2.subtract(ndvi1).rename("delta")
@@ -180,6 +209,10 @@ def run_gee_analysis(
             "loss_percent": round(loss_pct, 2),
             "status": status,
             "affected_geojson": fc,
+            "period_images": {
+                "before_url": before_img,
+                "after_url": after_img,
+            },
             "simulated": False,
             "error": None,
         }
@@ -196,6 +229,10 @@ def _error_payload(msg: str, slug: str) -> dict[str, Any]:
         "affected_geojson": geojson_empty_feature_collection(),
         "loss_percent": 0.0,
         "status": "Normal",
+        "period_images": {
+            "before_url": None,
+            "after_url": None,
+        },
     }
 
 
@@ -261,6 +298,10 @@ def _simulated_analysis(
         "loss_percent": round(loss_pct, 2),
         "status": status,
         "affected_geojson": fc,
+        "period_images": {
+            "before_url": None,
+            "after_url": None,
+        },
         "simulated": True,
         "error": reason,
     }

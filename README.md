@@ -102,12 +102,12 @@ Frontend:
 Automated Telangana-only forest monitoring (Sentinel-2 NDVI), admin verification, and optional alerts.
 
 1. Install backend deps (includes Flask): `pip install -r requirements.txt`
-2. Copy `flask_backend/.env.example` to `flask_backend/.env` and set `ADMIN_API_TOKEN`.
-3. Run API: `cd flask_backend` then `python run.py` (listens on `http://127.0.0.1:5000`).
-4. Frontend: `cd frontend-react`, `npm install`, `npm run dev` → `http://127.0.0.1:5173`
-5. Set `VITE_ADMIN_TOKEN` in `frontend-react/.env` to match `ADMIN_API_TOKEN`.
+2. Copy `backend/flask/.env.example` to `backend/flask/.env` and set `ADMIN_API_TOKEN`.
+3. Run API: `cd backend/flask` then `python run.py` (listens on `http://127.0.0.1:5000`).
+4. Frontend: `cd frontend/react`, `npm install`, `npm run dev` → `http://127.0.0.1:5173`
+5. Set `VITE_ADMIN_TOKEN` in `frontend/react/.env` to match `ADMIN_API_TOKEN`.
 
-Details: `flask_backend/README.md` and `frontend-react/README.md`.
+Details: `backend/flask/README.md` and `frontend/react/README.md`.
 
 ## Optional Twilio Alerts
 
